@@ -1,0 +1,71 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans-4.3.xsd">
+
+    <bean id="abstractServiceResponseWriterFactory"
+          class="org.n52.sos.coding.encode.AbstractServiceResponseWriterFactory"/>
+
+    <bean id="binaryAttachmentResponseWriterFactory"
+          class="org.n52.sos.coding.encode.BinaryAttachmentResponseWriterFactory"/>
+
+    <bean id="capabilitiesExtensionService"
+          class="org.n52.sos.config.json.JsonCapabilitiesExtensionService" />
+
+    <bean id="responseFormatRepository"
+          class="org.n52.sos.coding.encode.ResponseFormatRepository"/>
+
+    <bean id="responseFormatRepositoryInitializer"
+          class="org.n52.sos.coding.encode.ResponseFormatRepositoryInitializer"/>
+
+  <bean id="procedureDescriptionFormatRepository"
+          class="org.n52.sos.coding.encode.ProcedureDescriptionFormatRepository" />
+
+   <bean id="procedureDescriptionFormatRepositoryInitializer"
+          class="org.n52.sos.coding.encode.ProcedureDescriptionFormatRepositoryInitializer"/>
+
+    <bean id="geometryHandler"
+          class="org.n52.sos.util.GeometryHandler" />
+
+    <bean id="sosHelper"
+          class="org.n52.sos.util.SosHelper" />
+
+    <bean id="encoderRepository"
+          class="org.n52.sos.coding.encode.SosEncoderRepository" />
+
+    <bean id="procedureDescriptionSettings"
+          class="org.n52.sos.service.ProcedureDescriptionSettings" />
+
+    <bean id="implementationVersionHeaderAdder"
+          class="org.n52.sos.service.SosImplementationVersionHeaderAdder"/>
+
+    <bean id="wsdlFactory"
+          class="org.n52.sos.wsdl.WSDLFactory"/>
+
+    <bean class="org.n52.iceland.util.activation.ActivationRegistrator">
+        <description>Used to wire up SOS specific activation persistence.</description>
+        <property name="listeners">
+            <map>
+                <entry key-ref="procedureDescriptionFormatRepository" value="#{activationService.procedureDescriptionFormatListener}"/>
+                <entry key-ref="responseFormatRepository" value="#{activationService.responseFormatListener}" />
+            </map>
+        </property>
+        <property name="initializers">
+            <map>
+                <entry key-ref="procedureDescriptionFormatRepository" value="#{activationService.procedureDescriptionFormatInitializer}" />
+                <entry key-ref="responseFormatRepository" value="#{activationService.responseFormatInitializer}" />
+            </map>
+        </property>
+    </bean>
+
+    <beans profile="transactional,ereporting">
+        <bean id="batchOperationHandler"
+            class="org.n52.sos.ds.BatchOperationHandler" />
+
+        <bean id="transactionalSecurityConfiguration"
+            class="org.n52.sos.service.TransactionalSecurityConfiguration" />
+
+        <bean id="batchRequestOperator"
+            class="org.n52.sos.request.operator.BatchRequestOperator" />
+    </beans>
+</beans>
